@@ -1,0 +1,150 @@
+﻿@* @model Day *@
+@* @model List<HabitTime> *@
+@model EditDayVM
+
+@{
+    var habits = new SelectList(Model.Habits, "Id", "Name");
+
+    //no references
+    // List<DateRange>? ranges = Model?.HabitTimes?.Select(h => h.Range).ToList();
+
+    var date = Model.Date;
+}
+
+<button id="postForm" class="btn btn-primary">Post Form</button>
+
+<button type="button" class="btn btn-primary" id="show-modal">add new habitTime</button>
+
+<input hidden id="DayDate" type="date" asp-for="@date" />
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Habit types</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="myform" name="habitForm">
+                    <div class="row g-3 row-cols-2">
+                        <div class="col">
+                            <label class="form-label">Select habit</label>
+                            <select name="habitSelect" class="form-select" asp-items="@habits"></select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Select type</label>
+                            <select name="habitTypeSelect" class="form-select">
+                                <option value="plan">plan</option>
+                                <option value="actual">actual</option>
+                            </select>
+                        </div>
+
+                        <div class="col">
+                            <label for="appt">Start time:</label>
+                            <input list="minute-list" type="time" id="start-time" name="start" class="time-picker"
+                                   step="900">
+                        </div>
+                        <div class="col">
+                            <label for="appt">Finish time:</label>
+                            <input list="minute-list" type="time" id="end-time" name="end" class="time-picker"
+                                   step="900">
+                        </div>
+
+                        <datalist id="minute-list"></datalist>
+                    </div>
+                </form>
+            </div>
+
+
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button form="myform" type="button" id="add-habit-time" class="btn btn-primary"
+                        data-bs-dismiss="modal">
+                    Save changes
+                </button>
+                <button id="delete-habit-time" class="btn btn-danger" style="display: none;" data-bs-dismiss="modal"> Delete </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<table id="planner" class="table text-center">
+    <thead>
+        <tr>
+            <th>Hour</th>
+            <th>Plan</th>
+            <th>Actual</th>
+        </tr>
+    </thead>
+    <tbody class="user-select-none">
+        @for (int i = 0; i < 24; i++)
+        {
+            <tr>
+                <td rowspan="4" class="hour-section default-cell-border-bottom">@((i < 10) ? $"0{i}" : $"{i}")</td>
+                <td class="minute-section plan first-quarter"></td>
+                <td class="minute-section actual first-quarter"></td>
+            </tr>
+            <tr>
+                <td class="minute-section plan second-quarter"></td>
+                <td class="minute-section actual second-quarter"></td>
+            </tr>
+            <tr>
+                <td class="minute-section plan third-quarter"></td>
+                <td class="minute-section actual third-quarter"></td>
+            </tr>
+            <tr>
+                <td class="minute-section plan fourth-quarter default-cell-border-bottom"></td>
+                <td class="minute-section actual fourth-quarter default-cell-border-bottom"></td>
+            </tr>
+        }
+       
+    </tbody>
+</table>
+
+@{
+    // var jsonString = JsonSerializer.Serialize(Model.HabitTimes);
+    var jsonString = JsonSerializer.Serialize(Model.HabitTimes);
+}
+
+@section customScript {
+    <script>
+        const habitList = @Html.Raw(JsonSerializer.Serialize(ViewBag.habits));
+        let habitDate = document.getElementById('DayDate');
+        const plannerDate = new Date(habitDate.value);
+        const previousHabits =  @Html.Raw(JsonSerializer.Serialize(Model.HabitTimes));
+        @* const previousHabits =  @Html.Raw(JsonSerializer.Serialize(Model.HabitTimes)); *@
+    </script>
+    <script src="~/js/planner-script.js"></script>
+
+    <script>
+
+        let jsonObject = @Html.Raw(jsonString);
+        if(jsonObject != null){
+            for(let habitTime of jsonObject){
+               
+                let habitTimeObject =
+                {
+                    range: {
+                        start: new Date(habitTime.Range.startDate + '.000Z'),
+                        end: new Date(habitTime.Range.endDate + '.000Z')
+                    },
+                    habitType : habitTime.type,
+                    habit : habitTime.habit
+                };
+
+
+
+                habitTimes.add(habitTimeObject);
+            }
+        }
+
+    </script>
+}
+
+@section customStyles {
+    <link href="~/css/planner-style.css" rel="stylesheet" /> 
+}
+
+

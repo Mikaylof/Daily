@@ -1,0 +1,43 @@
+﻿@model Habit
+
+@section customStyles {
+    <link href="~/css/style.css" rel="stylesheet" />
+}
+
+@{
+    ViewData["disabled"] = true;
+
+    var color = new Color();
+
+    var mainColor = color.FromHexString(Model.Color);
+
+    bool isLight;
+    string? secondaryColor;
+    var lighterColor = mainColor.ChangeColorBrightness(0.5f).ToHexString(); 
+    var lightestColor = mainColor.ChangeColorBrightness(0.75f).ToHexString();
+    var darkerColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString(); 
+
+    if (mainColor.GetBrightness() <= 0.5)
+    {
+        isLight = false;
+        secondaryColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+    }
+    else
+    {
+        isLight = true;
+        secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+    }
+}
+
+<div class="container rounded" style="padding:25px; background-color: @(isLight? Model.Color: lightestColor);">
+
+    <partial name="~/Views/Habit/Partials/_FormFieldsPartial.cshtml" />
+
+
+    <div class="row justify-content-center g-2" style="margin-top:25px;">
+        <div class="col-3">
+            <a asp-action="All" class="btn offset-md-3" style="background-color: @(isLight? darkerColor : Model.Color); color:  @(isLight? Model.Color: lighterColor)"><i class="fa-solid fa-arrow-left"></i> All</a>
+        </div>
+    </div>
+
+</div>

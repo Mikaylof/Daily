@@ -1,0 +1,74 @@
+﻿@model Habit
+
+@{
+    bool? disabled = ViewData["disabled"] as bool?;
+
+    var color = new Color();
+
+    Color mainColor;
+
+    bool isLight;
+    string? secondaryColor;
+    string? lighterColor;
+    string? darkerColor;
+    string mainColorString;
+
+    if (Model?.Color != null)
+    {
+        mainColor = color.FromHexString(Model.Color);
+        lighterColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+        darkerColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+
+        if (mainColor.GetBrightness() <= 0.5)
+        {
+            isLight = false;
+            secondaryColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+        }
+        else
+        {
+            isLight = true;
+            secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+        }
+
+        mainColorString = Model.Color;
+    }
+    else
+    {
+        mainColor = Color.Gray;
+        mainColorString = mainColor.ToHexString();
+        isLight = true;
+        secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+        lighterColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+        darkerColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+    }
+
+}
+
+<div class="row justify-content-center g-2">
+    <div class="col-6">
+        <div class="input-group col-3 @((disabled.HasValue && disabled.Value) ? "disabled-fields" : "")">
+            <span class="input-group-text" id="habit-name" style="background-color: @(isLight? darkerColor : mainColorString); color:  @(isLight? mainColorString: lighterColor); border-width:0px;">Habit name</span>
+            <input asp-for="Name" type="text" class="form-control" placeholder="Give your habit a short name" style="background-color: @lighterColor; color: @darkerColor; border-width:0px;"
+                    aria-label="Habit name" aria-describedby="habit-name" />
+        </div>
+    </div>
+
+
+    <div class="col-1">
+        <div class="input-group @((disabled.HasValue && disabled.Value) ? "disabled-fields" : "")">
+            <span class="input-group-text" id="habit-color" style="background-color: @(isLight? darkerColor : mainColorString); color:  @(isLight? mainColorString: lighterColor); border-width:0px;">Color</span>
+            <input asp-for="Color" type="color" class="form-control form-control-color" aria-describedby="habit-color" style="background-color: @lighterColor; color: @darkerColor; border-width:0px;" />
+        </div>
+    </div>
+
+    <div class="row justify-content-center g-2">
+        <div class="col-7">
+            <div class="input-group @((disabled.HasValue && disabled.Value) ? "disabled-fields" : "")">
+                <span class="input-group-text" style="background-color: @(isLight? darkerColor : mainColorString); color:  @(isLight? mainColorString: lighterColor); border-width:0px;">Habit description</span>
+                <textarea asp-for="Description" type="text" class="form-control" rows="4" style="background-color: @lighterColor; color: @darkerColor; border-width:0px;"
+                            placeholder="Write why do you want to gain/lose this habit. Write your future self a small letter."></textarea>
+            </div>
+        </div>
+    </div>
+
+</div>

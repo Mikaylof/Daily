@@ -1,0 +1,36 @@
+﻿@model Habit
+
+@{
+    var color = new Color();
+
+    Color mainColor;
+
+    bool isLight;
+    string? secondaryColor;
+    string? lighterColor;
+    string? darkerColor;
+    string mainColorString;
+
+    mainColor = Color.Gray;
+    mainColorString = mainColor.ToHexString();
+    isLight = true;
+    secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+    lighterColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+    string lightestColor = mainColor.ChangeColorBrightness(0.75f).ToHexString();
+    darkerColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+}
+
+<form asp-action="Create" method="post" class="rounded">
+    <div class="container rounded" style="padding:25px; background-color: @lightestColor;">
+        <partial name="~/Views/Habit/Partials/_FormFieldsPartial.cshtml" />
+
+        <div class="row justify-content-center g-2" style="margin-top:25px;">
+            <div class="col-3">
+                <a asp-action="All" class="btn offset-md-3" style="background-color:@darkerColor; color:@mainColorString;"><i class="fa-solid fa-arrow-left"></i> All</a>
+            </div>
+            <div class="col-3">
+                <button type="submit" class="btn offset-md-3" style="background-color:@darkerColor; color:@mainColorString;">Create</button>
+            </div>
+        </div>
+    </div>
+</form>

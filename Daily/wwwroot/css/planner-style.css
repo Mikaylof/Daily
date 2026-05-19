@@ -1,0 +1,46 @@
+﻿.hour-section {
+    width: 10%;
+    font-size: small !important;
+    border: none !important;
+}
+
+.plan,
+.actual {
+    border: none !important;
+    font-size: smaller !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+    width: 45%;
+    height: 20px !important;
+    padding: 0 !important;
+    padding-left: 15px !important;
+}
+
+.selection {
+    background-color: aqua !important;
+}
+
+.default-cell-border-bottom {
+    border-bottom: 1px solid rgb(222, 226, 230) !important;
+}
+
+table td:hover {
+    background-color: rgba(0, 0, 0, .075);
+}
+
+.selection-top {
+    border-top: 1px solid black !important;
+}
+
+.selection-mid {
+    border-left: 1px solid black !important;
+    border-right: 1px solid black !important;
+}
+
+.selection-bottom {
+    border-bottom: 1px solid black !important;
+}
+
+.time-picker {
+    width: 50%;
+}

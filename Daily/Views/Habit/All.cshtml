@@ -1,0 +1,60 @@
+﻿@model List<Habit>
+
+
+
+<div class="container" style="text-align:center">
+    <div class="row g-5 row-cols-3">
+
+
+        @foreach (var habit in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @{
+                        var color = new Color();
+
+                        var mainColor = color.FromHexString(habit.Color);
+
+                        bool isLight;
+                        string? secondaryColor;
+                        var lighterColor = secondaryColor = mainColor.ChangeColorBrightness(0.5f).ToHexString(); ;
+                        var darkerColor = secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString(); ;
+
+                        if(mainColor.GetBrightness() <= 0.5)
+                        {
+                            isLight = false;
+                            secondaryColor = mainColor.ChangeColorBrightness(0.5f).ToHexString();
+                        }
+                        else
+                        {
+                            isLight = true;
+                            secondaryColor = mainColor.ChangeColorBrightness(-0.5f).ToHexString();
+                        }
+                    }
+                    <div class="card-header" style="background-color: @habit.Color; color: @secondaryColor">
+                        <div class="text-center">@habit.Name</div>
+                    </div>
+
+                    <div class="card-body" style="background-color: @lighterColor; color: @darkerColor">
+                        <div class="card-text" style="max-height:100px; text-overflow: ellipsis; overflow: hidden;">@habit.Description</div>
+                    </div>
+                    <div class="card-body text-center" style="background-color: @lighterColor; color: @darkerColor">
+                        <a asp-action="Display" asp-route-id="@habit.Id" class="card-link btn" style="background-color: @(isLight? darkerColor : habit.Color); color:  @(isLight? habit.Color: lighterColor)"> View <i class="fa-solid fa-eye"></i></a>
+                        <a asp-action="Update" asp-route-id="@habit.Id" class="card-link btn" style="background-color: @(isLight? darkerColor : habit.Color); color:  @(isLight? habit.Color: lighterColor)"> Edit <i class="fa-solid fa-pen"></i> </a>
+                        <a asp-action="Delete" asp-route-id="@habit.Id" class="card-link btn btn-outline-danger"> Delete <i class="fa-solid fa-trash"></i></a>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <div class="col align-self-center">
+            <a asp-action="Create" class="btn btn-success text-center">
+                Add new habit
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+

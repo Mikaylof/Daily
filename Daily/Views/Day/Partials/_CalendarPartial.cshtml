@@ -1,0 +1,96 @@
+﻿@* @model MonthDaysViewModel *@
+@model MonthHabitTimesVM
+
+@{
+    var currentDate = Model.MonthStart;
+    DateTime monthStart = new DateTime(currentDate.Year, currentDate.Month, 1);
+    DateTime monthEnd = monthStart.AddMonths(1).AddDays(-1);
+
+    int weekDay = monthStart.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)(monthStart.DayOfWeek);
+
+    DateTime calendarStart = monthStart.AddDays(-weekDay + 1);
+
+    double rowCount = Math.Ceiling(Convert.ToDouble(monthEnd.Day + weekDay - 1) / 7.0);
+
+    var monthDivider = monthStart.Month / 3;
+    var season = monthDivider switch
+    {
+        0 or 4 => Season.Winter,
+        1 => Season.Spring,
+        2 => Season.Summer,
+        3 => Season.Fall,
+        _ => Season.Undefined
+    };
+
+    var seasonColorString = season switch
+    {
+        Season.Winter => "#5f99d3",
+        Season.Spring => "#baeb66",
+        Season.Summer => "#ffd520",
+        Season.Fall => "#e36414",
+        Season.Undefined => "#ffffff"
+    };
+
+    var color = new Color();
+    var seasonColor = color.FromHexString(seasonColorString);
+    var darkerColorString = seasonColor.ChangeColorBrightness(-0.5f).ToHexString();
+    var lighterColorString = seasonColor.ChangeColorBrightness(0.5f).ToHexString();
+}
+
+<table class="table table-bordered border-primary text-center" style="border-color: @seasonColorString">
+    <thead style="border-color: @seasonColorString">
+        <tr>
+            <th style="background-color:@seasonColorString; border-color: @darkerColorString" colspan="7">@currentDate.ToString("MMMM-yyyy")</th>
+        </tr>
+        <tr>
+            <th style="border-color: @darkerColorString">Mo</th>
+            <th style="border-color: @darkerColorString">Tu</th>
+            <th style="border-color: @darkerColorString">We</th>
+            <th style="border-color: @darkerColorString">Th</th>
+            <th style="border-color: @darkerColorString">Fr</th>
+            <th style="border-color: @darkerColorString">Sa</th>
+            <th style="border-color: @darkerColorString">Su</th>
+        </tr>
+    </thead>
+
+    <tbody style="border-color: @darkerColorString">
+        @for (int i = 0; i < rowCount; i++)
+        {
+            int cellIndex = 1;
+
+            <tr style="border-color: @darkerColorString">
+                @while (calendarStart <= monthEnd)
+                {
+                    cellIndex++;
+                    if (calendarStart < monthStart)
+                    {
+                        <td style="border-color: @darkerColorString">   </td>
+                    }
+                    else
+                    {
+                        //check if there's a habit time with this date
+                        @* <td style="background-color:@(Model.Days.Find(d => d.Date == calendarStart.DateOnly()) != null ? lighterColorString : ""); border-color: @darkerColorString"> *@
+                        <td style="background-color:@(Model.HabitTimes.Find(h => h.Day == calendarStart.DateOnly()) != null ? lighterColorString : ""); border-color: @darkerColorString">
+                            <a style="display:block; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:rgb(33, 37, 41); text-decoration:none;"  asp-action="EditDay" asp-route-date="@calendarStart.ToString("yyyy-MM-dd")">
+                                @calendarStart.Day
+                            </a>
+                        </td>
+                    }
+                    calendarStart = calendarStart.AddDays(1);
+
+                    if (calendarStart.DayOfWeek == DayOfWeek.Monday)
+                        break;
+                }
+
+                @while(cellIndex <= 7)
+                {
+                    <td style="border-color: @darkerColorString">   </td>
+                    cellIndex++;
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+
